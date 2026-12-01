@@ -25,7 +25,7 @@ Ein kleines Arcade-Spiel für den Browser: Unten fährt eine Schwebe-Kanone hin 
   | Drohnen | 10 s zwei Helfer, die mitschießen |
   | Raketen | 8 s zielsuchende Raketen mit kleiner Explosion |
   | Frost | 5 s Zeitlupe für Kugeln, Boss und Boss-Geschosse |
-  | Goldrausch | 10 s doppelte Münzen |
+  | Goldrausch | 10 s doppelte Münzen, mehrere stapeln sich (×2, ×4, ×8 …) |
   | Nova | Druckwelle, trifft sofort alle Kugeln |
 
 - Fortschritt, Münzen und Upgrades bleiben auf dem Gerät gespeichert.

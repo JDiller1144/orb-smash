@@ -2,7 +2,7 @@
 // damit das Spiel danach komplett offline startet.
 // Bei jeder Aenderung am Spiel VERSION hochzaehlen, sonst bleibt die alte Fassung im Cache.
 
-const VERSION = 'orbsmash-v1.3.1';
+const VERSION = 'orbsmash-v1.4.0';
 const ASSETS = [
   './',
   './index.html',

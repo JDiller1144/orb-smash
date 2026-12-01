@@ -3,7 +3,7 @@
 import { Game, UPGRADES, POWERS, ULTRA, fmtNum, bossInfo } from './game.js';
 import { sfx } from './audio.js';
 
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 const SAVE_KEY = 'orbsmash-save-v1';
 const DEFAULT = {
   level: 1, best: 1, coins: 0, up: { fire: 0, power: 0, coin: 0 }, sound: true, hintClosed: false,
@@ -36,7 +36,7 @@ const hide = (...els) => els.forEach((e) => e.classList.add('hidden'));
 
 const el = {
   hud: $('hud'), hudLevel: $('hud-level'), hudBar: $('hud-bar'), hudCoins: $('hud-coins'), hudIco: $('hud-ico'),
-  menu: $('menu'), menuCoins: $('menu-coins'), wallet: $('wallet'), shop: $('shop'), playSub: $('play-sub'),
+  menu: $('menu'), menuCoins: $('menu-coins'), wallet: $('wallet'), dps: $('dps'), shop: $('shop'), playSub: $('play-sub'),
   playMain: $('play-main'), play: $('btn-play'), ultraCard: $('ultra-card'), ultraBest: $('ultra-best'),
   modeNormal: $('mode-normal'), modeUltra: $('mode-ultra'),
   best: $('best'), sound: $('btn-sound'), hint: $('install-hint'),
@@ -90,6 +90,8 @@ function renderMenu() {
   el.menu.classList.toggle('ultra', ultra);
   el.shop.classList.toggle('hidden', ultra);
   el.wallet.classList.toggle('hidden', ultra);
+  el.dps.classList.toggle('hidden', ultra);
+  el.dps.textContent = 'Feuerkraft pro Sekunde: ' + Math.round(UPGRADES.fire.value(save.up.fire) * UPGRADES.power.value(save.up.power)).toLocaleString('de-DE');
   el.ultraCard.classList.toggle('hidden', !ultra);
   el.menuCoins.textContent = fmtNum(save.coins);
   el.best.textContent = `Rekord: Level ${save.best}`;

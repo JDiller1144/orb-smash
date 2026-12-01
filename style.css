@@ -129,6 +129,15 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .logo span:first-child { color: var(--cyan); text-shadow: 0 0 22px rgba(60, 242, 255, 0.75); }
 .logo span:last-child { color: var(--pink); text-shadow: 0 0 22px rgba(255, 79, 216, 0.75); }
 
+.dps {
+  align-self: center;
+  margin-top: -6px;
+  font-size: 14px; font-weight: 800;
+  color: #ffe08a; opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .wallet {
   align-self: center;
   padding: 8px 18px;
