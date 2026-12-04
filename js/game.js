@@ -40,7 +40,7 @@ export const POWERS = {
   drones: { label: 'DROHNEN', col: '#b48cff', w: 11, time: 10, desc: 'Zwei Helfer schießen mit' },
   rockets: { label: 'RAKETEN', col: '#ff9a3b', w: 11, time: 8, desc: 'Zielsuchende Raketen mit Explosion' },
   frost: { label: 'FROST', col: '#c8f4ff', w: 10, time: 5, desc: 'Zeitlupe für Kugeln, Boss und Geschosse' },
-  gold: { label: 'GOLDRAUSCH', col: '#ffcc3d', w: 10, time: 10, desc: 'Doppelte Münzen, stapelbar' },
+  gold: { label: 'GOLDRAUSCH', col: '#ffcc3d', w: 10, time: 10, desc: 'Doppelte Münzen, jedes weitere verdoppelt nochmal' },
   nova: { label: 'NOVA', col: '#ffffff', w: 8, desc: 'Druckwelle trifft alle Kugeln auf einmal' },
 };
 const TIMED = Object.keys(POWERS).filter((k) => POWERS[k].time);
@@ -237,7 +237,7 @@ export class Game {
     this.roots = new Map();
     this.pw = {};
     for (const k of TIMED) this.pw[k] = 0;
-    this.goldT = [];   // jeder eingesammelte Goldrausch laeuft einzeln, ueberlappende verdoppeln sich (x2, x4, x8 ...)
+    this.goldN = 0;    // Goldrausch-Stapel: jeder Pickup verdoppelt nochmal (x2, x4, x8 ...), alle teilen sich einen Timer
     this.flash = 0;
     this.laserOn = false;
     this.droneAcc = 0; this.rocketT = 0; this.rocketSide = 1;
@@ -610,10 +610,7 @@ export class Game {
         this.fireAcc = 0.99;
       }
       for (const k of TIMED) if (this.pw[k] > 0) this.pw[k] = Math.max(0, this.pw[k] - dt);
-      if (this.goldT.length) {
-        this.goldT = this.goldT.map((t) => t - dt).filter((t) => t > 0);
-        this.pw.gold = this.goldT.length ? Math.max(...this.goldT) : 0;
-      }
+      if (this.pw.gold <= 0) this.goldN = 0;   // Timer abgelaufen: Stapel weg
       p.inv = Math.max(0, p.inv - dt);
       if (this.ultra) this.updateUltra(dt);
       else this.updateSpawns(dt);
@@ -1069,8 +1066,8 @@ export class Game {
   // ----- Muenzen -----
 
   dropCoin(x, y, v) {
-    const gold = this.goldT.length > 0;
-    this.coins.push({ x, y, vx: rand(-70, 70), vy: rand(-280, -160), v: v * 2 ** this.goldT.length, gold, st: 0, t: 0, sp: 0, spin: Math.random() * 6 });
+    const gold = this.goldN > 0;
+    this.coins.push({ x, y, vx: rand(-70, 70), vy: rand(-280, -160), v: v * 2 ** this.goldN, gold, st: 0, t: 0, sp: 0, spin: Math.random() * 6 });
   }
 
   updateCoins(dt) {
@@ -1141,9 +1138,9 @@ export class Game {
     const P = POWERS[type];
     if (type === 'shield') this.player.shield = true;
     else if (type === 'nova') this.nova();
-    else if (type === 'gold') { this.goldT.push(P.time); this.pw.gold = P.time; }
+    else if (type === 'gold') { this.goldN++; this.pw.gold = P.time; }   // Stapel +1, Zeit fuer alle wieder voll
     else this.pw[type] = Math.max(this.pw[type], P.time);
-    this.texts.push({ x: clamp(this.player.x, 70, W - 70), y: this.ground - 80, s: P.label + '!', t: 0, life: 1.2, size: 22, col: P.col });
+    this.texts.push({ x: clamp(this.player.x, 70, W - 70), y: this.ground - 80, s: (type === 'gold' ? `${P.label} ×${2 ** this.goldN}` : P.label) + '!', t: 0, life: 1.2, size: 22, col: P.col });
     this.rings.push({ x: this.player.x, y: this.ground - 18, r: 10, max: 60, t: 0, life: 0.4, col: P.col });
     if (type !== 'nova') sfx.power();
   }
@@ -1653,7 +1650,7 @@ export class Game {
         this.drawPowerIcon(ctx, type, 19, cy + 10, 0.7);
         ctx.font = `800 10px ${FONT}`;
         ctx.fillStyle = '#fff';
-        ctx.fillText(P.label, 62, cy + 10.5);
+        ctx.fillText(type === 'gold' && this.goldN > 0 ? `GOLD ×${2 ** this.goldN}` : P.label, 62, cy + 10.5);
         cy += 24;
       };
       if (this.ultra) {                         // Ultra: nur Schild-Ladung und Nova-Countdown, der Rest ist eh immer an
